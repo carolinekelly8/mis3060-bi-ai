@@ -1,0 +1,37 @@
+// The query actually run in DAX query view on 2026-12-07 to produce reports/powerbi_values.csv.
+// The 44 measure/slice pairs of the first export, written compactly. The 45th row (2020 Ending AUM LY,
+// blank) was added later with a one-row query after the Claude Code review. Query 1 = 43 numeric rows
+// (FORMAT "0.##########" so values copy as plain numbers), Query 2 = Alpha Signal.
+EVALUATE
+VAR Split = { "Ending AUM", "Ending AUM LY", "Net Flows", "Market Change" }
+VAR Tiers = SELECTCOLUMNS ( { "HNW", "Retail", "UHNW" }, "k", [Value] )
+VAR Regions = SELECTCOLUMNS ( { "Mid-Atlantic", "Midwest", "Northeast", "Southeast", "West" }, "k", [Value] )
+VAR M = SELECTCOLUMNS ( Split, "m", [Value] )
+VAR TierRows =
+    SELECTCOLUMNS ( CROSSJOIN ( M, Tiers ), "measure", [m], "slice", "2024|" & [k],
+        "value", VAR mm = [m] VAR kk = [k] RETURN CALCULATE (
+            SWITCH ( mm, "Ending AUM", [Ending AUM], "Ending AUM LY", [Ending AUM LY], "Net Flows", [Net Flows], "Market Change", [Market Change] ),
+            dim_date[year] = 2024, dim_client[client_tier] = kk ) )
+VAR RegionRows =
+    SELECTCOLUMNS ( CROSSJOIN ( M, Regions ), "measure", [m], "slice", "2024|" & [k],
+        "value", VAR mm = [m] VAR kk = [k] RETURN CALCULATE (
+            SWITCH ( mm, "Ending AUM", [Ending AUM], "Ending AUM LY", [Ending AUM LY], "Net Flows", [Net Flows], "Market Change", [Market Change] ),
+            dim_date[year] = 2024, dim_advisor[region] = kk ) )
+VAR Firm =
+    UNION (
+        ROW ( "measure", "Ending AUM", "slice", "2024", "value", CALCULATE ( [Ending AUM] * 1, dim_date[year] = 2024 ) ),
+        ROW ( "measure", "Ending AUM LY", "slice", "2024", "value", CALCULATE ( [Ending AUM LY] * 1, dim_date[year] = 2024 ) ),
+        ROW ( "measure", "AUM YoY %", "slice", "2024", "value", CALCULATE ( [AUM YoY %] * 1, dim_date[year] = 2024 ) ),
+        ROW ( "measure", "Net Flows", "slice", "2024", "value", CALCULATE ( [Net Flows] * 1, dim_date[year] = 2024 ) ),
+        ROW ( "measure", "Market Change", "slice", "2024", "value", CALCULATE ( [Market Change] * 1, dim_date[year] = 2024 ) ),
+        ROW ( "measure", "Organic Growth Rate", "slice", "2024", "value", CALCULATE ( [Organic Growth Rate] * 1, dim_date[year] = 2024 ) ),
+        ROW ( "measure", "Market Change", "slice", "2020", "value", CALCULATE ( [Market Change] * 1, dim_date[year] = 2020 ) ),
+        ROW ( "measure", "Ending Clients", "slice", "2024|UHNW", "value", CALCULATE ( [Ending Clients] * 1, dim_date[year] = 2024, dim_client[client_tier] = "UHNW" ) ),
+        ROW ( "measure", "Avg AUM per Client", "slice", "2024|UHNW", "value", CALCULATE ( [Avg AUM per Client] * 1, dim_date[year] = 2024, dim_client[client_tier] = "UHNW" ) ),
+        ROW ( "measure", "Fee Yield (bps)", "slice", "2024|UHNW", "value", CALCULATE ( [Fee Yield (bps)] * 1, dim_date[year] = 2024, dim_client[client_tier] = "UHNW" ) ),
+        ROW ( "measure", "AUM-Weighted Alpha", "slice", "2024|UHNW", "value", CALCULATE ( [AUM-Weighted Alpha] * 1, dim_date[year] = 2024, dim_client[client_tier] = "UHNW" ) )
+    )
+RETURN
+    SELECTCOLUMNS ( UNION ( Firm, TierRows, RegionRows ), "measure", [measure], "slice", [slice], "value", FORMAT ( [value], "0.##########" ) )
+EVALUATE
+ROW ( "measure", "Alpha Signal", "slice", "2024|UHNW", "value", CALCULATE ( [Alpha Signal], dim_date[year] = 2024, dim_client[client_tier] = "UHNW" ) )
