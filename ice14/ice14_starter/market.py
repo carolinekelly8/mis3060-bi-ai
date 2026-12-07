@@ -77,13 +77,60 @@ def mention_returns(trades: pd.DataFrame, prices: pd.DataFrame, horizon_days) ->
     Entry = close on the episode date or the next trading day; exit = horizon_days trading days later,
     or the latest close when horizon_days is None. SPY over the same two dates is the benchmark.
     Skip mentions whose holding period has not been reached yet or whose prices are missing."""
-    raise NotImplementedError
+    columns = ["mention_id", "episode_date", "guest", "ticker", "company", "entry_date", "exit_date",
+               "trading_days", "return", "spy_return", "excess", "pnl", "beat_spy"]
+    wide = price_table(prices)            # one row per trading day, one column per ticker
+    days = wide.index                     # the list of trading days, in order
+    rows = []
+
+    for _, m in trades.iterrows():        # look at one mention at a time
+        # Buying day: the first trading day on or after the episode date.
+        entry_pos = days.searchsorted(m["episode_date"])
+        if entry_pos >= len(days):
+            continue                      # episode is after our last price: skip
+
+        # Selling day: horizon_days rows later, or the last row if horizon_days is None.
+        exit_pos = len(days) - 1 if horizon_days is None else entry_pos + horizon_days
+        if exit_pos >= len(days):
+            continue                      # selling day not reached yet: skip
+
+        entry_date, exit_date = days[entry_pos], days[exit_pos]
+        ticker = m["ticker"]
+        if ticker not in wide.columns or BENCH not in wide.columns:
+            continue                      # no prices at all for this ticker: skip
+
+        buy, sell = wide.at[entry_date, ticker], wide.at[exit_date, ticker]
+        spy_buy, spy_sell = wide.at[entry_date, BENCH], wide.at[exit_date, BENCH]
+        if pd.isna([buy, sell, spy_buy, spy_sell]).any():
+            continue                      # a price is missing on one of the two days: skip
+
+        ret = sell / buy - 1              # e.g. 0.12 means +12%
+        spy_ret = spy_sell / spy_buy - 1
+        rows.append({
+            "mention_id": m["mention_id"], "episode_date": m["episode_date"], "guest": m["guest"],
+            "ticker": ticker, "company": m["company"], "entry_date": entry_date, "exit_date": exit_date,
+            "trading_days": exit_pos - entry_pos, "return": ret, "spy_return": spy_ret,
+            "excess": ret - spy_ret, "pnl": STAKE * ret, "beat_spy": bool(ret > spy_ret),
+        })
+
+    return pd.DataFrame(rows, columns=columns)
 
 
 def summary(r: pd.DataFrame) -> dict:
     """TODO (Task 3): dictionary with mentions, avg_return, avg_spy_return, avg_excess,
     hit_rate (share that beat SPY) and pnl (sum). Handle an empty table."""
-    raise NotImplementedError
+    if r.empty:                           # nothing to average: return "no value" instead of crashing
+        nan = float("nan")
+        return {"mentions": 0, "avg_return": nan, "avg_spy_return": nan,
+                "avg_excess": nan, "hit_rate": nan, "pnl": 0.0}
+    return {
+        "mentions": len(r),
+        "avg_return": r["return"].mean(),
+        "avg_spy_return": r["spy_return"].mean(),
+        "avg_excess": r["excess"].mean(),
+        "hit_rate": r["beat_spy"].mean(),  # True counts as 1, False as 0, so the mean is the share
+        "pnl": r["pnl"].sum(),
+    }
 
 
 def holding_curve(trades: pd.DataFrame, prices: pd.DataFrame, days=CURVE_DAYS) -> pd.DataFrame:
