@@ -1,0 +1,8 @@
+# Same accent blue as the Assignment 7 report. Copied to the repo root for Community Cloud.
+[theme]
+base = "light"
+primaryColor = "#0072B2"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F3F5F7"
+textColor = "#1F2937"
+font = "sans serif"
