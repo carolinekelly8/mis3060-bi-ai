@@ -1,6 +1,6 @@
 # AI use log
 
-**How AI was used:** Claude (Opus 5.5, in the Claude desktop app) built this assignment from one prompt, working in my repo. It wrote the code, the tests and the first draft of every document, including this log.
+**How AI was used:** Claude (Opus 5.5, in the Claude desktop app) built this assignment from Prompt 1, working in my repo. I pushed it to GitHub and signed in to Streamlit, and Claude deployed it. It wrote the code, the tests and the first draft of every document, including this log.
 
 ## Prompt 1
 
@@ -23,17 +23,39 @@
 2. **A chart title made no sense.** For 2023 it said "Retail got 119% of its growth from new money". Net flows ($51.9M) were larger than Retail's gain ($43.6M) because market change was negative. The title now says that new money more than explains the gain.
 3. **Small display errors.** The legend covered the top bar of the tier chart, a comparison label was cut off, and negative axis labels read "$−200M". All three showed up in the screenshots and were fixed.
 
+**What was changed:** Claude fixed the errors listed above. I have not changed the code.
+
 ## Prompt 2
 
-*(to add)*
+> where is the app
+
+- **What was used:** the folder location and the commands to run the app on my computer.
+- **What was changed:** nothing.
+- **Error:** none found.
 
 ## Prompt 3
 
-*(to add)*
+> im signed in and it looks like this *(with a screenshot of my Streamlit Community Cloud page)*
+
+- **What was used:** Claude checked that my push had reached GitHub, filled in the deploy form and deployed the app to https://wildcat-capital-insights-ck.streamlit.app/. It then opened all four pages and confirmed that the app is public.
+- **What was changed:** the suggested web address was replaced with a readable one, and the link was added to `README.md`.
+- **Error:** none found. The page was blank at first, and loaded after a reload.
 
 ## Prompt 4
 
-*(to add)*
+> where is the ai log located
+
+- **What was used:** the location of this file.
+- **What was changed:** nothing.
+- **Error:** none found.
+
+## Prompt 5
+
+> add the prompts that ive given you
+
+- **What was used:** Prompts 2 to 5 in this log, which Claude wrote from our conversation.
+- **What was changed:** the "to add" placeholders were replaced.
+- **Error:** none found.
 
 ## Code review
 
