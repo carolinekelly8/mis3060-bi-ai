@@ -1,6 +1,6 @@
 # Wildcat Capital Insights
 
-**App URL:** *(add after deploying)*
+**App URL:** https://wildcat-capital-insights-ck.streamlit.app/
 
 MIS3060 Business Intelligence with AI · Villanova University · Assignment 8
 
